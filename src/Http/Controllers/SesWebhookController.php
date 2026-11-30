@@ -7,6 +7,7 @@ use Aws\Sns\MessageValidator;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Log;
+use InvalidArgumentException;
 use TsfCorp\Email\DefaultWebhookEmailModelResolver;
 use TsfCorp\Email\Webhooks\Ses\SesWebhookFactory;
 
@@ -20,7 +21,13 @@ class SesWebhookController
             return response('No payload supplied.', 403);
         }
 
-        if (!$validator->isValid(new Message($payload))) {
+        try {
+            $message = new Message($payload);
+        } catch (InvalidArgumentException) {
+            return response('Invalid message.', 403);
+        }
+
+        if (!$validator->isValid($message)) {
             return response('Invalid Signature.', 403);
         }
 
