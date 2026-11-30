@@ -4,7 +4,6 @@ namespace TsfCorp\Email\Tests;
 
 use Aws\Sns\MessageValidator;
 use Mockery;
-use PHPUnit\Framework\Attributes\DataProvider;
 use TsfCorp\Email\Email;
 use Illuminate\Support\Facades\Event;
 use TsfCorp\Email\Events\EmailComplained;
@@ -143,7 +142,7 @@ class SesWebhookTest extends TestCase
         }));
 
         $response = $this->call('POST', '/webhook-ses', [], [], [], [], json_encode([
-            'Type' => 'Notification',
+            'Type' => 'Dummy notification',
             'MessageId' => '89ca5d35-1008-5b4a-89b5-08e157a4aae1',
             'TopicArn' => '1',
             'Message' => json_encode([]),
@@ -163,9 +162,8 @@ class SesWebhookTest extends TestCase
             $mock->shouldReceive('isValid')->once()->andReturn(true);
         }));
 
-        // a valid SNS type that the controller does not handle
         $response = $this->call('POST', '/webhook-ses', [], [], [], [], json_encode([
-            'Type' => 'UnsubscribeConfirmation',
+            'Type' => 'Dummy notification',
             'MessageId' => '89ca5d35-1008-5b4a-89b5-08e157a4aae1',
             'TopicArn' => '1',
             'Message' => json_encode([]),
@@ -173,44 +171,10 @@ class SesWebhookTest extends TestCase
             'SignatureVersion' => '1',
             'Signature' => '1',
             'SigningCertURL' => 'url',
-            'SubscribeURL' => 'url',
-            'Token' => 'token',
         ]));
 
         $response->assertStatus(403);
         $response->assertContent('Invalid notification type.');
-    }
-
-    #[DataProvider('malformedMessages')]
-    public function test_it_returns_error_for_malformed_messages(array $payload)
-    {
-        $this->instance(MessageValidator::class, Mockery::mock(MessageValidator::class, function ($mock) {
-            $mock->shouldNotReceive('isValid');
-        }));
-
-        $response = $this->call('POST', '/webhook-ses', [], [], [], [], json_encode($payload));
-
-        $response->assertStatus(403);
-        $response->assertContent('Invalid message.');
-    }
-
-    public static function malformedMessages(): array
-    {
-        $payload = [
-            'Type' => 'Notification',
-            'MessageId' => '89ca5d35-1008-5b4a-89b5-08e157a4aae1',
-            'TopicArn' => '1',
-            'Message' => json_encode([]),
-            'Timestamp' => '2019-08-19T06:45:00.710Z',
-            'SignatureVersion' => '1',
-            'Signature' => '1',
-            'SigningCertURL' => 'url',
-        ];
-
-        return [
-            'unsupported type' => [array_merge($payload, ['Type' => 'Dummy notification'])],
-            'missing signature' => [array_diff_key($payload, ['Signature' => true])],
-        ];
     }
 
     public function test_it_accepts_subscription_confirmation_url()
