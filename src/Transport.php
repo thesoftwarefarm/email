@@ -59,6 +59,8 @@ class Transport
                     path: $attachment['path'],
                     name: $attachment['name'],
                     disk: $attachment['disk'],
+                    inline: $attachment['inline'] ?? false,
+                    contentType: $attachment['content_type'] ?? null,
                 );
             }, $this->fromJson($email->attachments));
 
@@ -76,10 +78,20 @@ class Transport
 
             try {
                 foreach ($attachments as $attachment) {
+                    $name = $attachment->getName();
+                    $content_type = $attachment->getContentType();
+
+                    // embedded parts are marked inline here: Mailgun's API reads them before Symfony would mark a cid: reference itself
                     if ($attachment->getDisk() == 'local') {
-                        $symfony_email->attachFromPath($attachment->getPath(), $attachment->getName());
+                        $attachment->isInline()
+                            ? $symfony_email->embedFromPath($attachment->getPath(), $name, $content_type)
+                            : $symfony_email->attachFromPath($attachment->getPath(), $name, $content_type);
                     } else {
-                        $symfony_email->attach(Storage::disk($attachment->getDisk())->readStream($attachment->getPath()), $attachment->getName());
+                        $stream = Storage::disk($attachment->getDisk())->readStream($attachment->getPath());
+
+                        $attachment->isInline()
+                            ? $symfony_email->embed($stream, $name, $content_type)
+                            : $symfony_email->attach($stream, $name, $content_type);
                     }
                 }
             } catch (Throwable $e) {
