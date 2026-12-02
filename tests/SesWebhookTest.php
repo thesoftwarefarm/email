@@ -142,7 +142,7 @@ class SesWebhookTest extends TestCase
         }));
 
         $response = $this->call('POST', '/webhook-ses', [], [], [], [], json_encode([
-            'Type' => 'Dummy notification',
+            'Type' => 'Notification',
             'MessageId' => '89ca5d35-1008-5b4a-89b5-08e157a4aae1',
             'TopicArn' => '1',
             'Message' => json_encode([]),
@@ -158,10 +158,6 @@ class SesWebhookTest extends TestCase
 
     public function test_it_returns_error_for_unrecognized_notifications()
     {
-        $this->instance(MessageValidator::class, Mockery::mock(MessageValidator::class, function ($mock) {
-            $mock->shouldReceive('isValid')->once()->andReturn(true);
-        }));
-
         $response = $this->call('POST', '/webhook-ses', [], [], [], [], json_encode([
             'Type' => 'Dummy notification',
             'MessageId' => '89ca5d35-1008-5b4a-89b5-08e157a4aae1',
