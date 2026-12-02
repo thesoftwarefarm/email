@@ -75,6 +75,7 @@ class EmailCreationTest extends TestCase
             ->addAttachment(new Attachment('attachment_1.txt'))
             ->addAttachment(new Attachment('attachment_2.txt', 'custom_name_2.txt'))
             ->addAttachment(new Attachment('attachment_3.txt', 'custom_name_3.txt', 's3'))
+            ->addAttachment(new Attachment('attachment_4.txt', 'custom_name_4.txt', 's3', true, 'image/png'))
             ->addMetadata('key_1', 'value_1')
             ->addMetadata('key_2', 'value_2')
             ->via('mailgun')
@@ -112,7 +113,7 @@ class EmailCreationTest extends TestCase
         $this->assertEquals('Body', $model->body);
         $this->assertEquals('mailgun', $model->provider);
 
-        $this->assertCount(3, $attachments);
+        $this->assertCount(4, $attachments);
 
         $this->assertEquals('local', $attachments[0]->disk);
         $this->assertEquals('attachment_1.txt', $attachments[0]->path);
@@ -125,6 +126,12 @@ class EmailCreationTest extends TestCase
         $this->assertEquals('s3', $attachments[2]->disk);
         $this->assertEquals('attachment_3.txt', $attachments[2]->path);
         $this->assertEquals('custom_name_3.txt', $attachments[2]->name);
+
+        $this->assertEquals('s3', $attachments[3]->disk);
+        $this->assertEquals('attachment_4.txt', $attachments[3]->path);
+        $this->assertEquals('custom_name_4.txt', $attachments[3]->name);
+        $this->assertEquals(true, $attachments[3]->inline);
+        $this->assertEquals('image/png', $attachments[3]->content_type);
 
         $this->assertEquals(EmailModel::STATUS_PENDING, $model->status);
 

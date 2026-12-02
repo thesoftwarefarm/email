@@ -8,6 +8,19 @@ project/database which act as a collector.
 If you use this package in cluster mode, make sure the process `php artisan emails:dispatch-jobs` is running on master
 project. This can be kept alive with `supervisor`
 
+# Inline attachments
+
+To show an image in the body, attach it inline and reference it by its name:
+
+```php
+(new Email())
+    ->body('<img src="cid:logo.png">')
+    ->addAttachment(new Attachment(path: '/path/to/logo.png', name: 'logo.png', inline: true));
+```
+
+A file on the local disk is typed by its extension. A file on any other disk is sent as `application/octet-stream`
+unless you pass its type, `contentType: 'image/png'`, which some email clients need to show it in the body.
+
 # Upgrade from 9.x to 10.x
 
 - Attachment::path method was removed

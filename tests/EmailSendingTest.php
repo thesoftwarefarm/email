@@ -164,7 +164,7 @@ class EmailSendingTest extends TestCase
 //            ->subject('My email')
 //            ->to('mail@mail.com')
 //            ->body('<h1>Body</h1>')
-//            ->addAttachment(Attachment::path(__DIR__.'/../stubs/attachment.txt'))
+//            ->addAttachment(new Attachment(__DIR__.'/../stubs/attachment.txt'))
 //            ->via('mailgun')
 //            ->enqueue();
 //
