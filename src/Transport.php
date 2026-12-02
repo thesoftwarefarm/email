@@ -60,7 +60,7 @@ class Transport
                     name: $attachment['name'],
                     disk: $attachment['disk'],
                     inline: $attachment['inline'] ?? false,
-                    contentType: $attachment['content_type'] ?? null,
+                    content_type: $attachment['content_type'] ?? null,
                 );
             }, $this->fromJson($email->attachments));
 

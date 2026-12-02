@@ -24,7 +24,7 @@ class InlineAttachmentTest extends TestCase
 
     public function test_an_inline_attachment_is_stored_with_the_email()
     {
-        $email = $this->emailWith(new Attachment(self::IMAGE, 'logo.png', inline: true, contentType: 'image/png'));
+        $email = $this->emailWith(new Attachment(self::IMAGE, 'logo.png', inline: true, content_type: 'image/png'));
 
         $attachments = json_decode($email->attachments);
 
@@ -65,7 +65,7 @@ class InlineAttachmentTest extends TestCase
     {
         Storage::fake('s3')->put('images/logo', file_get_contents(self::IMAGE));
 
-        $this->sendThroughMailgun($this->emailWith(new Attachment('images/logo', 'logo.png', 's3', inline: true, contentType: 'image/png')));
+        $this->sendThroughMailgun($this->emailWith(new Attachment('images/logo', 'logo.png', 's3', inline: true, content_type: 'image/png')));
 
         $this->assertStringContainsString("Content-Type: image/png\r\nContent-Transfer-Encoding: 8bit\r\nContent-Disposition: form-data; name=\"inline[0]\"; filename=\"logo.png\"", $this->mailgunPayload);
     }
